@@ -45,7 +45,8 @@ legend('Elevator Deflection', 'Physical Limits (\pm25\circ)', 'Location', 'best'
 
 % Save Figure 1
 try
-    saveas(fig1, 'autopilot_climb_telemetry.png');
+    outputDir = fileparts(mfilename('fullpath'));
+    saveas(fig1, fullfile(outputDir, 'autopilot_climb_telemetry.png'));
     fprintf('Saved climb tracking plot as autopilot_climb_telemetry.png\n');
 catch ME
     fprintf('Warning: Failed to save climb plot: %s\n', ME.message);
@@ -91,7 +92,8 @@ legend('Elevator Input \delta_e', 'Location', 'best');
 
 % Save Figure 2
 try
-    saveas(fig2, 'autopilot_gust_rejection_telemetry.png');
+    outputDir = fileparts(mfilename('fullpath'));
+    saveas(fig2, fullfile(outputDir, 'autopilot_gust_rejection_telemetry.png'));
     fprintf('Saved wind gust recovery plot as autopilot_gust_rejection_telemetry.png\n');
 catch ME
     fprintf('Warning: Failed to save gust recovery plot: %s\n', ME.message);

@@ -62,7 +62,8 @@ axis([-3.5 0.5 -2.5 2.5]);
 
 % Save plot
 try
-    saveas(gcf, 'open_loop_poles.png');
+    outputDir = fileparts(mfilename('fullpath'));
+    saveas(gcf, fullfile(outputDir, 'open_loop_poles.png'));
     fprintf('Saved open-loop poles plot as open_loop_poles.png\n');
 catch ME
     fprintf('Warning: Failed to save poles plot: %s\n', ME.message);

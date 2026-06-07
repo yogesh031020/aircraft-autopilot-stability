@@ -100,15 +100,17 @@ for i = 1:n_steps
     
     % Extract states
     u_curr     = x(1);
-    w_curr     = x(2) + w_gust; % Vertical velocity felt by aircraft includes gust
+    w_curr     = x(2); % Earth-relative vertical velocity (w)
     q_curr     = x(3);
     theta_curr = x(4);
     h_curr     = x(5);
     
+    w_rel = w_curr + w_gust; % Relative vertical velocity felt by wing (includes gust)
+    
     % --- Autopilot Logic ---
     e_h = h_ref - h_curr;
     e_h_integral = e_h_integral + e_h * dt;
-    dh_dt = -w_curr + aircraft.V0 * theta_curr;
+    dh_dt = -w_curr + aircraft.V0 * theta_curr; % Ground-relative altitude rate
     
     theta_ref = Kp_h * e_h + Ki_h * e_h_integral - Kd_h * dh_dt;
     theta_ref = min(max(theta_ref, -pitch_limit), pitch_limit);
@@ -117,7 +119,7 @@ for i = 1:n_steps
     delta_e = Kp_theta * e_theta + Kd_theta * q_curr;
     delta_e = min(max(delta_e, -elev_limit), elev_limit);
     
-    % Log data (we log state relative to equilibrium, but w_curr felt includes gust)
+    % Log data (we log state relative to equilibrium)
     states_log2(:, i) = x;
     delta_e_log2(i) = delta_e;
     theta_ref_log2(i) = theta_ref;
@@ -125,12 +127,12 @@ for i = 1:n_steps
     % --- Dynamics Update ---
     dxdt = zeros(5, 1);
     % Note that the gust w_gust directly increases the w state derivative equations
-    % because the aerodynamic force is a function of the relative airspeed w + w_gust
+    % because the aerodynamic force is a function of the relative airspeed w_rel
     x_for_dynamics = x(1:4);
-    x_for_dynamics(2) = x_for_dynamics(2) + w_gust; % add gust to relative velocity
+    x_for_dynamics(2) = w_rel; % add gust to relative velocity for force calculations
     
     dxdt(1:4) = aircraft.A * x_for_dynamics + aircraft.B * delta_e;
-    dxdt(5)   = -w_curr + aircraft.V0 * theta_curr; % relative altitude change
+    dxdt(5)   = -w_curr + aircraft.V0 * theta_curr; % Ground-relative climb rate
     
     x = x + dxdt * dt;
 end

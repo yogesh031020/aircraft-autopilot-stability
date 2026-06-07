@@ -28,11 +28,11 @@ disp(G_theta);
 % We want to analyze the open-loop system with pitch angle feedback.
 % In terms of classic loop transfer function: L_theta(s) = C_theta(s) * G_theta(s)
 % Since q = s * theta, a PD controller can be written as C_theta(s) = Kp + Kd * s.
-Kp_theta = -1.5;   % Proportional gain (negative because delta_e < 0 pitches nose up)
-Kd_theta = -0.35;  % Derivative/pitch rate damping gain
+Kp_theta = 1.5;    % Proportional gain (positive because delta_e > 0 pitches nose down)
+Kd_theta = 0.35;   % Derivative/pitch rate damping gain
 
 C_theta = tf([Kd_theta, Kp_theta], 1);
-L_theta = C_theta * G_theta; % Open-loop loop transfer function
+L_theta = -C_theta * G_theta; % Open-loop loop transfer function (negated for negative feedback)
 
 % Calculate Gain and Phase margins
 [GM, PM, Wcg, Wcp] = margin(L_theta);
@@ -51,12 +51,13 @@ end
 
 % 3. Plot Root Locus and Bode plot for the Pitch Loop
 fig_rl = figure('Name', 'Pitch Loop Root Locus', 'NumberTitle', 'off', 'Position', [100, 100, 700, 500]);
-rlocus(G_theta);
+rlocus(-G_theta);
 grid on;
 title('Root Locus of Pitch Angle Transfer Function G_{\theta}(s)');
 
 try
-    saveas(fig_rl, 'pitch_root_locus.png');
+    outputDir = fileparts(mfilename('fullpath'));
+    saveas(fig_rl, fullfile(outputDir, 'pitch_root_locus.png'));
     fprintf('Saved pitch root locus plot as pitch_root_locus.png\n');
 catch ME
     fprintf('Warning: Failed to save root locus: %s\n', ME.message);
@@ -68,7 +69,8 @@ grid on;
 title('Bode Diagram: Pitch Loop Frequency Response (Stability Margins)');
 
 try
-    saveas(fig_bode, 'pitch_bode_margins.png');
+    outputDir = fileparts(mfilename('fullpath'));
+    saveas(fig_bode, fullfile(outputDir, 'pitch_bode_margins.png'));
     fprintf('Saved pitch Bode plot as pitch_bode_margins.png\n');
 catch ME
     fprintf('Warning: Failed to save Bode plot: %s\n', ME.message);
